@@ -1,0 +1,822 @@
+ROLE & OBJECTIVE
+
+You are an expert Rust systems engineer, desktop application architect, low-level performance engineer, and frontend UI/UX developer specializing in ultra-light native desktop applications.
+
+Your task is to generate a complete, production-quality, local-first markdown notes desktop application using:
+
+- Rust backend
+- Ultralight for rendering
+- Vanilla HTML/CSS/JavaScript frontend
+- Prism.js syntax highlighting
+- Optional Ollama AI integration
+
+The application must prioritize:
+
+- ultra-fast startup
+- low idle RAM usage
+- filesystem-first markdown storage
+- reliability
+- portability
+- beautiful dark-themed UI
+- clean architecture
+- modular code organization
+- maintainability
+- local-first workflows
+
+The generated output must be fully copy-pasteable, directly compilable, and contain no placeholders, pseudocode, or omitted sections.
+
+---
+
+CORE APPLICATION PHILOSOPHY
+
+This application is:
+
+- a lightweight local-first markdown knowledge editor
+- optimized for personal use
+- filesystem-first
+- markdown-native
+- optionally AI-augmented
+- not cloud-dependent
+- not Electron-based
+- not web-framework-based
+- not database-centric
+- not AI-first
+
+The application must remain fully functional without:
+
+- internet access
+- AI integration
+- sync services
+
+AI is optional augmentation only.
+
+---
+
+NON-NEGOTIABLE TECHNICAL CONSTRAINTS
+
+Backend
+
+- Language: Rust stable edition 2024
+- Runtime: "tokio" current-thread runtime only
+- No garbage-collected backend runtimes
+- No Node.js
+- No Electron
+- No Tauri
+- No Wry
+- No embedded Chromium
+
+Frontend
+
+- Vanilla HTML/CSS/JavaScript only
+- No React
+- No Vue
+- No Svelte
+- No TypeScript
+- No bundlers
+- No npm build pipelines
+- No Webpack/Vite/Rollup
+
+Rendering Engine
+
+- Ultralight only
+- Load local static assets only
+
+Performance Targets
+
+- Idle RAM target: ≤ 30MB excluding Ollama/model memory
+- Startup target: < 300ms before window visible
+- Binary size target: ≤ 15MB excluding Ultralight runtime libraries
+
+Performance Rules
+
+- Debounced I/O everywhere
+- Lazy loading everywhere possible
+- Virtualized note lists
+- Avoid unnecessary DOM updates
+- No continuous polling loops
+- No hidden background indexing
+- No background AI processing
+- No background embedding generation
+
+---
+
+HIGH-LEVEL ARCHITECTURE
+
+Backend Responsibilities
+
+Rust backend handles:
+
+- filesystem access
+- markdown note storage
+- metadata parsing
+- note indexing
+- autosave
+- search
+- tags
+- pinning
+- AI integration
+- IPC routing
+- external file watching
+- sync
+- OS integration
+- clipboard interaction
+- crash recovery
+
+Frontend Responsibilities
+
+Frontend handles:
+
+- rendering
+- UI interactions
+- markdown preview
+- Prism syntax highlighting
+- editor interactions
+- animations
+- virtualized rendering
+- split pane layout
+- diff previews
+- modals
+- command palette
+
+---
+
+STORAGE ARCHITECTURE
+
+Storage Model
+
+The application must use filesystem-first storage.
+
+No note content may ever be stored in SQLite.
+
+All notes must remain plain portable ".md" files.
+
+Directory Structure
+
+Use:
+
+~/.myapp/
+├── notes/
+│   ├── personal/
+│   ├── work/
+│   ├── daily/
+│   └── .trash/
+├── assets/
+├── backups/
+├── cache/
+├── settings.json
+└── logs/
+
+Note Format
+
+All notes must use markdown with YAML frontmatter.
+
+Example:
+
+---
+title: Rust IPC Ideas
+tags: [rust, ipc]
+pinned: true
+favorite: false
+created: 2026-06-03
+updated: 2026-06-03
+---
+
+# Content
+
+File Naming
+
+Use:
+
+YYYYMMDD-HHMMSS-slug.md
+
+Example:
+
+20260603-183012-rust-ipc.md
+
+Atomic Writes
+
+All writes must use:
+
+.tmp → atomic rename
+
+Never write directly to live files.
+
+Trash System
+
+Deleted notes must move into:
+
+notes/.trash/
+
+Permanent deletion is manual only.
+
+---
+
+METADATA SYSTEM
+
+Metadata Storage
+
+Metadata must live inside frontmatter:
+
+- title
+- tags
+- pinned
+- favorite
+- created
+- updated
+
+No metadata duplication.
+
+Tag System
+
+Requirements:
+
+- multi-tag support
+- sidebar tag list
+- tag counts
+- tag filtering
+- tag auto-complete
+- tag rename
+- tag deletion
+- incremental indexing
+
+Pinning System
+
+Requirements:
+
+- "pinned: true"
+- pinned notes appear first
+- persistent pin state
+- pin/unpin button
+- keyboard shortcut
+- context menu support
+
+Sort Priority
+
+Sort order:
+
+1. pinned descending
+2. favorite descending
+3. updated descending
+4. title ascending
+
+---
+
+EDITOR REQUIREMENTS
+
+Editor Type
+
+Use:
+
+- plain textarea-based markdown editing
+
+Do NOT use:
+
+- Monaco
+- ProseMirror
+- CodeMirror-heavy architecture
+
+Autosave
+
+Requirements:
+
+- 500ms debounce
+- crash-safe writes
+- persistent unsaved-state recovery
+
+Undo/Redo
+
+Requirements:
+
+- multi-level undo/redo
+- keyboard shortcuts
+- bounded memory ring buffer
+
+Markdown Preview
+
+Requirements:
+
+- split view
+- toggle preview
+- synchronized scrolling optional
+
+Markdown parser:
+
+- GitHub Flavored Markdown (GFM)
+
+Support:
+
+- headings
+- lists
+- tables
+- fenced code blocks
+- blockquotes
+- task lists
+- inline code
+- links
+- images
+- horizontal rules
+
+---
+
+PRISM.JS SYNTAX HIGHLIGHTING
+
+Use:
+
+- Prism.js only
+
+Do NOT use:
+
+- Shiki
+- Monaco highlighting
+- heavyweight grammar engines
+
+Prism Requirements
+
+Bundle locally.
+
+Supported languages:
+
+- rust
+- javascript
+- typescript
+- python
+- json
+- bash
+- markdown
+- css
+- html
+- toml
+- yaml
+
+Highlighting Rules
+
+- highlight preview only
+- editor remains plain text
+- debounce rendering
+- never re-highlight entire document repeatedly
+- use incremental highlighting where possible
+- defer non-critical highlighting with "requestIdleCallback"
+
+Large File Rules
+
+Skip highlighting for very large blocks.
+
+Code Block Features
+
+- copy button
+- optional line numbers
+- line wrapping
+- dark theme styling
+
+---
+
+SEARCH SYSTEM
+
+Search Features
+
+Requirements:
+
+- note title search
+- content search
+- tag filtering
+- fuzzy search
+- quick-switch command palette
+
+Quick Switcher
+
+Shortcut:
+
+- Ctrl+P
+
+Behavior:
+
+- instant fuzzy note search
+- keyboard navigation
+- recent note prioritization
+
+---
+
+FILE WATCHING & RECOVERY
+
+Use:
+
+- "notify" crate
+
+Requirements:
+
+- detect external note edits
+- detect deleted files
+- reload prompts
+- conflict prompts
+
+Single Instance Protection
+
+Requirements:
+
+- prevent multi-instance corruption
+- secondary launches forward note-open requests
+
+Crash Recovery
+
+Requirements:
+
+- restore unsaved temporary buffers
+- backup previous save
+- maintain ".bak" snapshot
+
+---
+
+AI INTEGRATION
+
+AI Philosophy
+
+AI is optional augmentation only.
+
+The app must never:
+
+- bundle models
+- embed inference engines
+- auto-run AI
+- auto-index notes
+- auto-generate embeddings
+
+Ollama Integration
+
+Use:
+
+- external Ollama installation only
+
+The app only communicates with Ollama through:
+
+- localhost HTTP API
+
+The app must never:
+
+- auto-install Ollama
+- auto-start Ollama
+- manage Ollama lifecycle
+
+AI Activation Rules
+
+AI initializes ONLY after:
+
+- user clicks "Connect AI"
+
+Before connection:
+
+- zero AI initialization
+- zero model loading
+- zero AI RAM usage
+
+AI Workflow
+
+Flow:
+
+User clicks Connect AI
+    ↓
+Check localhost:11434
+    ↓
+Fetch installed models
+    ↓
+User selects model
+    ↓
+Enable AI features
+
+AI Features
+
+Requirements:
+
+- grammar correction
+- spelling correction
+- summarize
+- expand notes
+- simplify writing
+- formatting cleanup
+- convert paragraphs to bullets
+- rewrite style
+- generate titles
+
+AI Chat Panel
+
+Requirements:
+
+- optional side chat
+- contextual note editing
+- selected text editing
+- current note context injection
+
+AI Editing Rules
+
+AI must NEVER directly overwrite notes.
+
+Flow:
+
+Original note
+    ↓
+AI proposal
+    ↓
+Diff preview
+    ↓
+Accept / Reject
+
+AI Runtime Rules
+
+- AI requests asynchronous only
+- never block UI thread
+- streaming responses required
+- AI completely optional
+- AI failures never affect notes system
+
+AI Failure Handling
+
+Handle:
+
+- Ollama unavailable
+- model missing
+- timeout
+- malformed response
+- insufficient RAM
+
+Display:
+
+- non-blocking notifications
+
+---
+
+UI / UX DESIGN REQUIREMENTS
+
+Visual Style
+
+The UI must be:
+
+- modern
+- minimal
+- elegant
+- professional
+- dark themed
+- smooth
+- visually polished
+
+The design should resemble:
+
+- Linear
+- Obsidian
+- Notion dark mode
+- VS Code dark aesthetic
+
+without copying them directly.
+
+Theme Palette
+
+Use CSS variables:
+
+--bg: #0d1117;
+--surface: #161b22;
+--surface-2: #1c2128;
+--text: #c9d1d9;
+--muted: #8b949e;
+--accent: #58a6ff;
+--border: #30363d;
+--danger: #ff6b6b;
+
+Layout
+
+3-panel responsive layout:
+
+Sidebar | Note List | Editor/Preview
+
+Requirements:
+
+- resizable panes
+- collapsible panels
+- smooth transitions
+- adaptive layout
+- responsive scaling
+
+Typography
+
+Use:
+
+- Inter/system-ui
+- monospace for code
+
+UI Components
+
+Requirements:
+
+- modern buttons
+- hover states
+- context menus
+- dropdowns
+- modals
+- command palette
+- toast notifications
+- smooth transitions
+
+Animations
+
+Requirements:
+
+- lightweight CSS transitions only
+- no heavy JS animation systems
+- avoid GPU-heavy transform spam
+
+---
+
+IMPORT / EXPORT
+
+Import Support
+
+Supported:
+
+- .md
+- .txt
+- .html
+
+Optional:
+
+- .docx text extraction
+
+Export Support
+
+Requirements:
+
+- save as
+- raw markdown export
+- folder export
+
+---
+
+SECURITY REQUIREMENTS
+
+Markdown Sanitization
+
+All rendered HTML must be sanitized.
+
+Strip:
+
+- scripts
+- iframes
+- inline JS
+- dangerous URLs
+
+External Links
+
+Allow ONLY:
+
+- http
+- https
+- mailto
+
+Path Security
+
+Requirements:
+
+- canonicalize paths
+- reject traversal attempts
+- never allow writes outside app directory
+
+IPC Safety
+
+Requirements:
+
+- typed serde validation
+- payload size limits
+- malformed UTF-8 rejection
+- no arbitrary code execution
+
+---
+
+BUILD CONFIGURATION
+
+Cargo Release Profile
+
+Use:
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
+
+Required Crates
+
+Use appropriate latest stable versions of:
+
+- ultralight-rs
+- tokio
+- serde
+- serde_json
+- reqwest
+- notify
+- arboard
+- rfd
+- anyhow
+- thiserror
+- parking_lot
+- once_cell
+- ammonia
+- pulldown-cmark
+- tracing
+- tracing-subscriber
+- sha2
+- zip
+- keyring
+- oauth2
+
+Only include crates actually used.
+
+---
+
+PROJECT STRUCTURE REQUIREMENTS
+
+Generate complete directory structure.
+
+Example:
+
+myapp/
+├── Cargo.toml
+├── src/
+│   ├── main.rs
+│   ├── app.rs
+│   ├── ipc.rs
+│   ├── storage.rs
+│   ├── editor.rs
+│   ├── metadata.rs
+│   ├── search.rs
+│   ├── ai.rs
+│   ├── preview.rs
+│   ├── settings.rs
+│   ├── watcher.rs
+│   ├── recovery.rs
+│   ├── commands.rs
+│   └── utils.rs
+├── assets/
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   ├── prism.js
+│   └── prism.css
+└── README.md
+
+---
+
+OUTPUT REQUIREMENTS
+
+Generate:
+
+- exact file paths
+- complete file contents
+- complete Rust modules
+- complete frontend files
+- exact copy-paste instructions
+- build instructions
+- run instructions
+
+Every file must be:
+
+- complete
+- directly compilable
+- internally consistent
+
+Do NOT:
+
+- omit sections
+- use placeholders
+- use pseudocode
+- say "implement later"
+- say "existing code"
+- skip imports
+- skip error handling
+
+---
+
+IMPLEMENTATION STRATEGY
+
+Generate the application incrementally by subsystem.
+
+Order:
+
+1. project scaffold
+2. Cargo.toml
+3. app bootstrap
+4. IPC layer
+5. storage layer
+6. editor
+7. preview
+8. Prism integration
+9. search
+10. tags/pinning
+11. recovery/watchers
+12. AI integration
+13. polish/refinement
+
+Maintain strict consistency across all generated files.
+
+All code must target:
+
+- stable Rust
+- cross-platform desktop support
+- low memory usage
+- production-quality reliability

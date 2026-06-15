@@ -1,0 +1,573 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NotesApp — Ultra-minimalist dark theme
+   Inspired by raw Linux terminal aesthetics: deep blacks, zero noise,
+   razor-thin borders, and typography-first layout.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Design tokens ── */
+:root {
+  --bg:          #121212;
+  --bg-surface:  #161616;
+  --bg-raised:   #1c1c1c;
+  --bg-hover:    #222222;
+  --bg-active:   #282828;
+  --border:      #2a2a2a;
+  --text:        #d4d4d4;
+  --text-dim:    #6a6a6a;
+  --text-faint:  #444444;
+  --accent:      #7aa2f7;
+  --accent-dim:  rgba(122,162,247,0.12);
+  --red:         #f7768e;
+  --red-dim:     rgba(247,118,142,0.10);
+  --green:       #9ece6a;
+  --yellow:      #e0af68;
+  --cyan:        #7dcfff;
+  --magenta:     #bb9af7;
+  --orange:      #ff9e64;
+  --titlebar-h:  34px;
+  --sidebar-w:   250px;
+  --mono:        'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --sans:        'Inter', -apple-system, sans-serif;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-dim); color: var(--accent); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CUSTOM TITLEBAR
+   The header is a plain flex container. The drag region and controls
+   are sibling divs so button clicks aren't swallowed by the drag handler.
+   ═══════════════════════════════════════════════════════════════════════ */
+#titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--titlebar-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+#titlebar-drag {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+}
+
+#titlebar-controls { display: flex; gap: 0; }
+
+.titlebar-btn {
+  width: 36px;
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  border-radius: 0;
+}
+.titlebar-btn:hover { background: var(--bg-hover); color: var(--text); }
+.titlebar-btn--close:hover { background: var(--red); color: #fff; }
+
+.titlebar-toggle {
+  width: 36px;
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+.titlebar-toggle:hover { background: var(--bg-hover); color: var(--text); }
+
+#toggle-chevron {
+  transition: transform 280ms ease-in-out;
+  transform: rotate(0deg);
+}
+
+#toggle-sidebar-btn.collapsed #toggle-chevron {
+  transform: rotate(180deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MAIN LAYOUT  (sidebar | editor)
+   ═══════════════════════════════════════════════════════════════════════ */
+#app {
+  display: flex;
+  height: calc(100vh - var(--titlebar-h));
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 280ms ease-in-out, min-width 280ms ease-in-out, border-right 280ms ease-in-out;
+}
+
+#sidebar.collapsed {
+  width: 0;
+  min-width: 0;
+  border-right: none;
+}
+
+#sidebar-header {
+  display: flex;
+  gap: 6px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 8px;
+  height: 30px;
+}
+.search-box:focus-within { border-color: var(--text-faint); }
+.search-icon { color: var(--text-faint); flex-shrink: 0; }
+
+#search-input {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+#search-input::placeholder { color: var(--text-faint); }
+
+#new-note {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+#new-note:hover { background: var(--bg-hover); color: var(--text); border-color: var(--text-faint); }
+
+.toggle-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.toggle-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--text-faint); }
+
+/* ── Note list ── */
+#note-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 6px;
+}
+
+#note-list li {
+  padding: 8px 10px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.12s;
+  border-left: 2px solid transparent;
+}
+#note-list li:hover { background: var(--bg-hover); }
+#note-list li.active {
+  background: var(--bg-active);
+  border-left-color: var(--accent);
+}
+
+.note-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-item-preview {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty-note-msg {
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 12px;
+  padding: 24px 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   EDITOR PANE
+   ═══════════════════════════════════════════════════════════════════════ */
+#editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+
+#editor-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+#note-title {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  outline: none;
+  margin-bottom: 12px;
+  font-family: var(--sans);
+}
+#note-title::placeholder { color: var(--text-faint); }
+
+/* ── Toolbar ── */
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tb {
+  width: 30px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--sans);
+  transition: all 0.12s;
+}
+.tb:hover { background: var(--bg-raised); color: var(--text); border-color: var(--border); }
+.tb.active { background: var(--accent-dim); color: var(--accent); border-color: transparent; }
+
+.tb-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+/* ── Toolbar dropdowns & popups ── */
+.tb-dropdown {
+  position: relative;
+}
+
+.tb-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 160px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  animation: fadeIn 0.1s ease-out;
+}
+.tb-popup.hidden { display: none; }
+
+.tb-popup-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.tb-popup-item:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.tb-popup-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.tb-popup-icon {
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+.tb-popup-item:hover .tb-popup-icon,
+.tb-popup-item.active .tb-popup-icon { color: var(--accent); }
+
+.tb-popup-label {
+  white-space: nowrap;
+}
+
+.tb-popup-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 8px;
+}
+
+/* ── Highlight icon ── */
+.highlight-icon {
+  font-weight: 600;
+  font-size: 12px;
+  border-bottom: 2.5px solid var(--yellow);
+  padding-bottom: 0;
+  line-height: 1;
+}
+
+/* ── Heading icon ── */
+.heading-icon {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ── Contenteditable body ── */
+#note-body {
+  flex: 1;
+  outline: none;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  caret-color: var(--accent);
+  min-height: 200px;
+}
+
+#note-body:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+/* Images inside notes */
+#note-body img {
+  max-width: 100%;
+  border-radius: 4px;
+  margin: 8px 0;
+  display: block;
+  cursor: pointer;
+  transition: border 0.1s;
+}
+
+#note-body img:hover {
+  border: 2px solid var(--accent);
+}
+
+#note-body img.resizing {
+  border: 2px solid var(--accent);
+  opacity: 0.8;
+}
+
+/* Lists */
+#note-body ul, #note-body ol {
+  padding-left: 22px;
+  margin: 4px 0;
+}
+
+/* Headings inside notes */
+#note-body h1 { font-size: 24px; font-weight: 700; margin: 16px 0 8px; color: var(--text); letter-spacing: -0.3px; line-height: 1.3; }
+#note-body h2 { font-size: 20px; font-weight: 600; margin: 14px 0 6px; color: var(--text); line-height: 1.35; }
+#note-body h3 { font-size: 17px; font-weight: 600; margin: 12px 0 4px; color: var(--text); line-height: 1.4; }
+#note-body h4 { font-size: 15px; font-weight: 500; margin: 10px 0 4px; color: var(--text); opacity: 0.85; line-height: 1.45; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CODE BLOCKS — <pre><code> inside the editor
+   Styled like a minimal terminal with subtle background differentiation.
+   ═══════════════════════════════════════════════════════════════════════ */
+#note-body pre {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+  position: relative;
+}
+
+#note-body pre code {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: block;
+  outline: none;
+  tab-size: 2;
+}
+
+/* ── Syntax highlighting token classes ── */
+.syn-kw    { color: var(--magenta); }   /* keywords: const, let, function … */
+.syn-str   { color: var(--green); }     /* string literals */
+.syn-num   { color: var(--orange); }    /* numeric literals */
+.syn-cmt   { color: var(--text-faint); font-style: italic; }  /* comments */
+.syn-fn    { color: var(--cyan); }      /* function names */
+.syn-op    { color: var(--red); }       /* operators */
+.syn-type  { color: var(--yellow); }    /* types / classes */
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STATUS BAR
+   ═══════════════════════════════════════════════════════════════════════ */
+#statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 32px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#status {
+  font-size: 11px;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+
+#delete-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--sans);
+}
+#delete-btn:hover {
+  color: var(--red);
+  border-color: var(--red-dim);
+  background: var(--red-dim);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SCROLLBARS — razor-thin, barely visible
+   ═══════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TRANSITIONS — subtle fade-ins for loaded content
+   ═══════════════════════════════════════════════════════════════════════ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#note-list li { animation: fadeIn 0.15s ease-out; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RIGHT-CLICK CONTEXT MENU
+   ═══════════════════════════════════════════════════════════════════════ */
+.ctx-menu {
+  position: fixed;
+  z-index: 1000;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 160px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+.ctx-menu.hidden { display: none; }
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 12px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.ctx-item:hover {
+  background: var(--red-dim);
+  color: var(--red);
+}
